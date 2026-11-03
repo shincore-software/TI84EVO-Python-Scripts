@@ -23,3 +23,13 @@ The `E` notation records the trailing zeros in the input text. Python converts t
 - [TI-84 Evo Python guide](https://education.ti.com/en/product-resources/eguides/eguide-84-evo/python)
 - [TI Python keypad guide for TI-84 Plus CE Python](https://education.ti.com/-/media/ti/education/files/product-resources/guide/ti-pyappprgg_v570_en.pdf)
 - [TI guide to scientific notation entry](https://education.ti.com/en/customer-support/knowledge-base/ti-83-84-plus-family/product-usage/34512)
+
+
+## Project layout
+
+- [Materials toolkit](toolkits/materials_load/README.md)
+- [Thermodynamics toolkit](toolkits/thermo/README.md)
+- [Fluids toolkit](toolkits/fluids/README.md)
+- [UI experiment and app entry](UI%20project/README.md)
+
+Toolkit test scripts are in `toolkits/.tests`. The UI project calls solver modules through their `run()` entry point. Calculator imports remain unverified until tested on the target Evo.
