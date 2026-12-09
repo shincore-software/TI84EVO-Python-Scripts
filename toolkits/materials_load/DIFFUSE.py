@@ -28,7 +28,9 @@ def main():
     print("4: T (K)")
     print("5: C(x,t) (kg/m^3)")
     print("6: Solve C equation")
-    mode = input("Select 1-6: ")
+    print("7: Celsius Arrhenius")
+    print("8: Solve T from C(x,t)")
+    mode = input("Select 1-8: ")
     
     if mode == "1":
         units = "m^2/s"
@@ -107,7 +109,7 @@ def main():
         print("C=C0+(Cs-C0)*erfc(z)")
         print("z=x/(2*sqrt(D*t))")
         for i in range(6):
-            print(str(i + 1) + ": " + names[i])
+            print(str(i + 1) + ": " + names[i] + " (" + units[names[i]] + ")")
         choice = input("Find 1-6: ")
         target = names[int(choice) - 1] if choice in ("1", "2", "3", "4", "5", "6") else ""
         if target not in names:
@@ -179,8 +181,77 @@ def main():
                         answer = (v["x"] / (2 * z)) ** 2 / v["t"]
             if valid:
                 print(target + " (" + units[target] + "):" + "\n" + str(answer))
+    elif mode == "7":
+        print("Arrhenius with Celsius")
+        print("T(K)=T(C)+273.15")
+        print("1: D (m^2/s)")
+        print("2: T (deg C)")
+        choice = input("Select 1-2: ")
+        if choice == "1":
+            D0 = float(input("D0 (m^2/s): "))
+            Qd = float(input("Qd (J/mol): "))
+            Tc = float(input("T (deg C): "))
+            Tk = Tc + 273.15
+            if D0 <= 0 or Tk <= 0:
+                print("Need D0 > 0, T > -273.15 C")
+            else:
+                D = D0 * exp(-Qd / (R * Tk))
+                print("D (m^2/s):" + "\n" + str(D))
+        elif choice == "2":
+            D = float(input("D (m^2/s): "))
+            D0 = float(input("D0 (m^2/s): "))
+            Qd = float(input("Qd (J/mol): "))
+            if D <= 0 or D0 <= 0 or D >= D0 or Qd <= 0:
+                print("Need 0 < D < D0, Qd > 0")
+            else:
+                Tk = -Qd / (R * log(D / D0))
+                print("T (deg C):" + "\n" + str(Tk - 273.15))
+        else:
+            print("Select 1-2")
+    elif mode == "8":
+        print("Solve T from C(x,t)")
+        print("C=C0+(Cs-C0)*erfc(z)")
+        print("z=x/(2*sqrt(D*t))")
+        D0 = float(input("D0 (m^2/s): "))
+        Qd = float(input("Qd (J/mol): "))
+        x = float(input("Depth x (m): "))
+        t = float(input("Time t (s): "))
+        C = float(input("C (kg/m^3): "))
+        C0 = float(input("C0 (kg/m^3): "))
+        Cs = float(input("Cs (kg/m^3): "))
+        if D0 <= 0 or Qd <= 0 or x < 0 or t <= 0:
+            print("Need D0,Qd,t > 0, x >= 0")
+        elif Cs == C0:
+            print("Equal Cs and C0: no unique")
+        else:
+            ratio = (C - C0) / (Cs - C0)
+            if ratio <= 0 or ratio > 1:
+                print("Need 0 < concentration ratio")
+            elif ratio == 1:
+                print("No unique finite answer")
+            elif x == 0:
+                print("No solution at x=0 for this")
+            else:
+                low = 0.0
+                high = 1.0
+                while erfc_approx(high) > ratio:
+                    high = high * 2
+                for i in range(50):
+                    mid = (low + high) / 2
+                    if erfc_approx(mid) > ratio:
+                        low = mid
+                    else:
+                        high = mid
+                z = (low + high) / 2
+                D = (x / (2 * z)) ** 2 / t
+                if D <= 0 or D >= D0:
+                    print("Need 0 < D < D0")
+                else:
+                    Tk = -Qd / (R * log(D / D0))
+                    print("T (K):" + "\n" + str(Tk))
+                    print("T (deg C):" + "\n" + str(Tk - 273.15))
     else:
-        print("Select 1-6")
+        print("Select 1-8")
 
 
 def run():

@@ -29,7 +29,7 @@ The `E` notation records the trailing zeros in the input text. Python converts t
 
 - [Materials toolkit](toolkits/materials_load/README.md)
 - [Thermodynamics toolkit](toolkits/thermo/README.md)
-- [Fluids toolkit](toolkits/fluids/README.md)
+- [Fluids toolkit](toolkits/fluids_load/README.md)
 - [UI experiment and app entry](UI%20project/README.md)
 
 Toolkit test scripts are in `toolkits/.tests`. The UI project calls solver modules through their `run()` entry point. Calculator imports remain unverified until tested on the target Evo.

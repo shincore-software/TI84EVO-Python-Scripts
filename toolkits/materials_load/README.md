@@ -50,7 +50,7 @@ Before use, run [TICHECK.py](TICHECK.py) on the calculator. Enter `2` when asked
 
 ## Input rules
 
-- The programs do not convert units. Convert your data before entry. The programs do not ask you to select units.
+- Most programs use fixed units. The new chained solvers below include the stated temperature, time, and stress conversions. Use the units in each prompt.
 - Use kelvin for absolute temperatures. A temperature difference in kelvin has the same numerical value as a difference in degrees Celsius.
 - Enter fractions as numbers from zero to one, not percentages. Component fractions must sum to one within the program's tolerance.
 - Component distribution programs accept up to 20 components.
@@ -165,3 +165,61 @@ Select variables with menu numbers. CHAIN first asks for equation 1 or 2, then s
 ## Menu units
 
 Menus show the equation name and formula when they fit within eleven lines with the choices and selection prompt. Variable choices use the form `1: J (kg/(m^2*s))`. Units stay beside the variable instead of in a separate unit legend. Values with no units use `(no units)`. Input prompts and results also show the fixed units. Enter numbers only.
+
+## Chained exam calculations
+
+Transfer each required program separately. Each file contains its own
+calculation code. No solver imports another solver. These changes have
+desktop checks only. Test the math functions, start behavior, prompts,
+and results on the target Evo and OS. If loading a file shows only the
+shell prompt, call `run()` to start its menu.
+
+| File | Calculation | Input units |
+|---|---|---|
+| DIFFUSE.py | Arrhenius and transient diffusion | m^2/s, J/mol, m, s, kg/m^3; K or the stated Celsius mode |
+| NERCELL.py | Full-cell Nernst equation | V, K or deg C; reaction quotient and electron count have no units |
+| PLATE.py | Plating mass and thickness | A, s/min/h, kg/mol, kg/m^3, m^2, m |
+| OPTICS.py | Reflection and transmission | W/m^2, 1/m, m; index and reflectance have no units |
+| FIBER.py | Critical and acceptance angles | degrees; refractive indices have no units |
+| CARRIER.py | Carrier conductivity and resistivity | 1/m^3, m^2/(V*s), S/m, ohm*m |
+| MAGNET.py | Saturation magnetization and flux density | Bohr magnetons per cell, m^3/cell, A/m, T |
+| DIELECT.py | Dielectric energy density | J/m^3, V/m; relative permittivity has no units |
+| THCHAIN.py | Diffusivity and penetration time | W/(m*K), kg/m^3, J/(kg*K), m, s |
+| SHOCK.py | Thermal shock temperature estimate | MPa for tensile strength, GPa for modulus, 1/K, K |
+| DENSITY.py | BCC or FCC theoretical density | radius in nm, molar mass in g/mol, density in g/cm^3 |
+
+DIFFUSE modes 1 to 6 retain their original inputs. Mode 7 converts
+Celsius to kelvin for Arrhenius calculations. Mode 8 finds diffusivity
+from a concentration profile, then finds furnace temperature in K and
+deg C. The semi-infinite diffusion model requires constant surface and
+initial concentrations and constant diffusivity. Boundary concentrations
+can give no unique finite result. The error function is approximate.
+
+NERCELL uses Ecell = (Ecat0-Ean0) - R*T*ln(Q)/(z*F). This equation has
+a different sign convention from NERNST.py. Use a dimensionless reaction
+quotient Q and standard reduction potentials for both electrodes.
+PLATE assumes all current causes the selected reaction and that plating
+is uniform. Its time choices convert minutes and hours to seconds.
+
+OPTICS uses normal incidence with air outside the material. Its two-face
+transmission model neglects multiple internal reflections and scattering.
+FIBER uses a step-index fiber model and reports angles in degrees.
+CARRIER assumes the supplied electron and hole densities are both nv;
+it is not the general unequal-carrier-density model.
+
+MAGNET requires the moment count and volume to refer to the same cell
+or atom. Bs = mu0*Ms neglects the applied-field term. The constants are
+e = 1.602176634e-19 C, muB = 9.2740100783e-24 A*m^2,
+mu0 = 1.25663706127e-6 H/m, and epsilon0 = 8.8541878188e-12 F/m.
+The last three values are approximations. DIELECT reports the positive
+field magnitude when it solves for breakdown field.
+
+THCHAIN uses t = x^2/(2*a). THDEPTH uses t = x^2/a. These are different
+penetration estimates; select the model required by your problem.
+SHOCK assumes a linear elastic isotropic material and uses
+-1 < nu < 0.5. DENSITY assumes a fully occupied ideal BCC or FCC cell
+and stores NA = 6.02214076e23 1/mol.
+
+Run the existing `check_materials.py` and the focused scripts in
+`toolkits/.tests`: `check_diffnew.py`, `check_eo.py`, `check_em.py`,
+and `check_tc.py`. Do not transfer these desktop scripts.
